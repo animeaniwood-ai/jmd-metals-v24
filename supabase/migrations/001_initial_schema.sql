@@ -14,7 +14,7 @@ EXCEPTION
 END $$;
 
 DO $$ BEGIN
-    CREATE TYPE account_status_enum AS ENUM ('PENDING', 'ACTIVE', 'SUSPENDED', 'CLOSED');
+    CREATE TYPE account_status_enum AS ENUM ('NOT_CONNECTED', 'PENDING', 'ACTIVE', 'SUSPENDED', 'CLOSED');
 EXCEPTION
     WHEN duplicate_object THEN null;
 END $$;
@@ -56,7 +56,7 @@ END $$;
 -- 3. PROFILES TABLE (Linked to auth.users)
 -- ====================================================================
 CREATE TABLE IF NOT EXISTS public.profiles (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT extensions.uuid_generate_v4(),
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     full_name TEXT NOT NULL,
     email TEXT NOT NULL,
@@ -82,7 +82,7 @@ CREATE INDEX IF NOT EXISTS idx_profiles_email ON public.profiles(email);
 -- 4. USER SETTINGS TABLE
 -- ====================================================================
 CREATE TABLE IF NOT EXISTS public.user_settings (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT extensions.uuid_generate_v4(),
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     currency TEXT DEFAULT 'INR',
     theme TEXT DEFAULT 'light',
@@ -101,7 +101,7 @@ CREATE INDEX IF NOT EXISTS idx_user_settings_user_id ON public.user_settings(use
 -- 5. KYC SESSIONS TABLE
 -- ====================================================================
 CREATE TABLE IF NOT EXISTS public.kyc_sessions (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT extensions.uuid_generate_v4(),
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     provider TEXT NOT NULL DEFAULT 'MOCK_DEV',
     provider_reference TEXT NOT NULL,
@@ -122,7 +122,7 @@ CREATE INDEX IF NOT EXISTS idx_kyc_sessions_provider_ref ON public.kyc_sessions(
 -- 6. TRADING ACCOUNTS TABLE
 -- ====================================================================
 CREATE TABLE IF NOT EXISTS public.trading_accounts (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT extensions.uuid_generate_v4(),
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     provider TEXT NOT NULL, -- 'PAPER' or 'LIVE_BROKER'
     provider_account_id TEXT,
@@ -140,7 +140,7 @@ CREATE INDEX IF NOT EXISTS idx_trading_accounts_user_id ON public.trading_accoun
 -- 7. ORDERS TABLE (With Idempotency & Audit Trails)
 -- ====================================================================
 CREATE TABLE IF NOT EXISTS public.orders (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT extensions.uuid_generate_v4(),
     internal_order_id TEXT NOT NULL UNIQUE,
     idempotency_key TEXT NOT NULL UNIQUE,
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -177,7 +177,7 @@ CREATE INDEX IF NOT EXISTS idx_orders_instrument ON public.orders(instrument_id)
 -- 8. ORDER EVENTS AUDIT LOG TABLE (Immutable event sourcing)
 -- ====================================================================
 CREATE TABLE IF NOT EXISTS public.order_events (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT extensions.uuid_generate_v4(),
     order_id UUID NOT NULL REFERENCES public.orders(id) ON DELETE CASCADE,
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     event_type TEXT NOT NULL, -- e.g. 'CREATED', 'SUBMITTED', 'ACKNOWLEDGED', 'FILLED', 'REJECTED', 'CANCELLED'
@@ -194,7 +194,7 @@ CREATE INDEX IF NOT EXISTS idx_order_events_user_id ON public.order_events(user_
 -- 9. TRADES TABLE (Executions)
 -- ====================================================================
 CREATE TABLE IF NOT EXISTS public.trades (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT extensions.uuid_generate_v4(),
     order_id UUID NOT NULL REFERENCES public.orders(id) ON DELETE CASCADE,
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     provider_trade_id TEXT,
@@ -215,7 +215,7 @@ CREATE INDEX IF NOT EXISTS idx_trades_order_id ON public.trades(order_id);
 -- 10. POSITIONS TABLE
 -- ====================================================================
 CREATE TABLE IF NOT EXISTS public.positions (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT extensions.uuid_generate_v4(),
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     trading_mode trading_mode_enum DEFAULT 'PAPER',
     instrument_id TEXT NOT NULL,
@@ -239,7 +239,7 @@ CREATE INDEX IF NOT EXISTS idx_positions_user_id ON public.positions(user_id);
 -- 11. TRANSACTIONS TABLE
 -- ====================================================================
 CREATE TABLE IF NOT EXISTS public.transactions (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT extensions.uuid_generate_v4(),
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     trading_mode trading_mode_enum DEFAULT 'PAPER',
     type TEXT NOT NULL, -- 'BUY', 'SELL', 'CONVERT_PHYSICAL', 'DEPOSIT', 'WITHDRAW'
@@ -262,7 +262,7 @@ CREATE INDEX IF NOT EXISTS idx_transactions_user_id ON public.transactions(user_
 -- 12. WATCHLIST & ITEMS TABLES
 -- ====================================================================
 CREATE TABLE IF NOT EXISTS public.watchlists (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT extensions.uuid_generate_v4(),
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     name TEXT NOT NULL DEFAULT 'Default Watchlist',
     created_at TIMESTAMPTZ DEFAULT NOW(),
@@ -270,7 +270,7 @@ CREATE TABLE IF NOT EXISTS public.watchlists (
 );
 
 CREATE TABLE IF NOT EXISTS public.watchlist_items (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT extensions.uuid_generate_v4(),
     watchlist_id UUID NOT NULL REFERENCES public.watchlists(id) ON DELETE CASCADE,
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     instrument_id TEXT NOT NULL,
@@ -285,7 +285,7 @@ CREATE INDEX IF NOT EXISTS idx_watchlist_items_user_id ON public.watchlist_items
 -- 13. ALERTS TABLE
 -- ====================================================================
 CREATE TABLE IF NOT EXISTS public.alerts (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT extensions.uuid_generate_v4(),
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     metal_id TEXT NOT NULL,
     metal_name TEXT NOT NULL,
@@ -303,7 +303,7 @@ CREATE INDEX IF NOT EXISTS idx_alerts_user_id ON public.alerts(user_id);
 -- 14. ONBOARDING AUDIT TABLE
 -- ====================================================================
 CREATE TABLE IF NOT EXISTS public.onboarding_steps (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT extensions.uuid_generate_v4(),
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     step_number INT NOT NULL CHECK (step_number BETWEEN 1 AND 5),
     step_name TEXT NOT NULL,
@@ -418,7 +418,7 @@ CREATE POLICY "Users can view their onboarding steps"
 -- 17. COMPANY INVENTORY & ADJUSTMENTS TABLES
 -- ====================================================================
 CREATE TABLE IF NOT EXISTS public.company_inventory (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT extensions.uuid_generate_v4(),
     metal_id TEXT NOT NULL UNIQUE,
     symbol TEXT NOT NULL,
     metal_name TEXT NOT NULL,
@@ -436,7 +436,7 @@ CREATE TABLE IF NOT EXISTS public.company_inventory (
 CREATE INDEX IF NOT EXISTS idx_company_inventory_metal ON public.company_inventory(metal_id);
 
 CREATE TABLE IF NOT EXISTS public.inventory_adjustments (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT extensions.uuid_generate_v4(),
     inventory_id UUID NOT NULL REFERENCES public.company_inventory(id) ON DELETE CASCADE,
     metal_id TEXT NOT NULL,
     adjustment_type TEXT NOT NULL CHECK (adjustment_type IN ('INFLOW', 'OUTFLOW', 'RESERVE', 'RELEASE_RESERVE', 'AUDIT_CORRECTION')),
@@ -453,7 +453,7 @@ CREATE INDEX IF NOT EXISTS idx_inventory_adj_created ON public.inventory_adjustm
 -- 18. MARKET SESSIONS & TIMELINE CONFIGURATION
 -- ====================================================================
 CREATE TABLE IF NOT EXISTS public.market_sessions_config (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT extensions.uuid_generate_v4(),
     market_code TEXT NOT NULL UNIQUE CHECK (market_code IN ('MCX', 'LME', 'COMEX', 'JMD_SPOT')),
     session_name TEXT NOT NULL,
     open_time_ist TEXT NOT NULL, -- Format 'HH:MM', e.g., '09:00'
@@ -468,7 +468,7 @@ CREATE TABLE IF NOT EXISTS public.market_sessions_config (
 -- 19. MARKET NEWS & TIMELINE REPOSITORY
 -- ====================================================================
 CREATE TABLE IF NOT EXISTS public.market_news (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT extensions.uuid_generate_v4(),
     title TEXT NOT NULL,
     source TEXT NOT NULL,
     summary TEXT NOT NULL,
@@ -490,7 +490,7 @@ CREATE INDEX IF NOT EXISTS idx_market_news_category ON public.market_news(catego
 -- 20. JMD CORPORATE & PLATFORM ANNOUNCEMENTS
 -- ====================================================================
 CREATE TABLE IF NOT EXISTS public.jmd_announcements (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT extensions.uuid_generate_v4(),
     title TEXT NOT NULL,
     content TEXT NOT NULL,
     priority TEXT NOT NULL CHECK (priority IN ('LOW', 'MEDIUM', 'HIGH', 'URGENT')) DEFAULT 'MEDIUM',
@@ -508,7 +508,7 @@ CREATE INDEX IF NOT EXISTS idx_jmd_announcements_pinned ON public.jmd_announceme
 -- 21. ADMINISTRATIVE AUDIT TRAIL
 -- ====================================================================
 CREATE TABLE IF NOT EXISTS public.admin_audit_log (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT extensions.uuid_generate_v4(),
     admin_user_id UUID REFERENCES auth.users(id),
     admin_email TEXT NOT NULL,
     action TEXT NOT NULL,
@@ -654,4 +654,6 @@ DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
     AFTER INSERT ON auth.users
     FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
+
 
