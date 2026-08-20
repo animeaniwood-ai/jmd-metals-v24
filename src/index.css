@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --primary-copper: #B87333;
+    --deep-copper: #9A6534;
+    --light-copper: #D9A066;
+    --cream: #F8F3EC;
+    --warm-white: #FFFDF9;
+    --dark-brown: #4E3524;
+    --graphite: #1A1A1A;
+    --bg-main: #F8F5F1;
+    --card-bg: #FFFFFF;
+    --border-color: #E5D4C3;
+    --positive: #2E7D32;
+    --negative: #C62828;
+  }
+
+  body {
+    background-color: #F8F5F1;
+    color: #1A1A1A;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Manrope', 'Segoe UI', Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+}
+
+/* Custom Metallic & Luxury Utility Classes */
+.bg-copper-metallic {
+  background: linear-gradient(135deg, #B87333 0%, #9A6534 50%, #D9A066 100%);
+}
+
+.bg-copper-subtle {
+  background: linear-gradient(135deg, rgba(184, 115, 51, 0.08) 0%, rgba(217, 160, 102, 0.12) 100%);
+}
+
+.bg-cream-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E5D4C3;
+  box-shadow: 0 4px 20px -4px rgba(78, 53, 36, 0.05);
+}
+
+.text-copper-gradient {
+  background: linear-gradient(135deg, #9A6534 0%, #B87333 50%, #D9A066 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.border-copper {
+  border-color: #E5D4C3;
+}
+
+.shadow-copper-glow {
+  box-shadow: 0 8px 30px -6px rgba(184, 115, 51, 0.18);
+}
+
+.shadow-soft-luxury {
+  box-shadow: 0 10px 25px -5px rgba(26, 26, 26, 0.04), 0 4px 10px -2px rgba(184, 115, 51, 0.03);
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F8F5F1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #E5D4C3;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #B87333;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Touch Target Minimum Height Helper */
+.touch-btn {
+  min-height: 48px;
+}

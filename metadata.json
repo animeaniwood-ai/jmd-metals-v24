@@ -1,0 +1,6 @@
+{
+  "name": "JMD Metals - Industrial Metal Investment Platform",
+  "description": "Premier industrial and precious metals investment and paper-trading platform featuring live market feeds, TradingView charting, simulated execution sandbox, and portfolio management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

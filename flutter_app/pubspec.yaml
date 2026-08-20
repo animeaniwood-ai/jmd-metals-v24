@@ -1,0 +1,27 @@
+name: jmd_metals_flutter
+description: "JMD Metals — Premium Industrial Metal Trading Native Android & Cross-Platform Application."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.4.9
+  go_router: ^13.0.0
+  google_fonts: ^6.1.0
+  fl_chart: ^0.66.2
+  flutter_animate: ^4.5.0
+  cupertino_icons: ^1.0.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/metals/
